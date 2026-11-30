@@ -138,7 +138,7 @@ async function readBoard() {
     for (const t of (await gql("GetBoardTicketAppList", TICKETS_Q, { boardUid: b })).GetBoardTicketAppList.ticketList) {
       if (t.isArchived || !t.internalTicket) continue;
       const resp = (t.responsibles && t.responsibles[0]) || t.author;
-      out.push({ t: t.internalTicket.title, c: cols[t.boardColumnUid] || "", r: short(resp) });
+      out.push({ t: t.internalTicket.title, c: cols[t.boardColumnUid] || "", r: short(resp), b: b === PROD_BOARD ? "prod" : "depot" });
     }
   }
   return out;
