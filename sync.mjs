@@ -277,6 +277,43 @@ if (PKEY) {
   }
 } else console.log("PREVIEW_KEY absente : pas d'aperçu PDF");
 
+// --- Récap hebdo pour Charline : chaque lundi à partir de 8 h (Paris), ticket privé dans « Demandes RH » ---
+const RH_BOARD = "044cbc37-d1b2-4fd6-b7ed-453fa5e65407", RH_CAT = "3aa398a3-88f7-4866-ac85-53c99e8af3c4", CHARLINE = "ab7a883e-3291-4887-96e2-eff3439eb866";
+async function weeklyRecap() {
+  const now = new Date();
+  const P = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "short", hour: "numeric", hour12: false, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).map((x) => [x.type, x.value]));
+  if (!/^lun/i.test(P.weekday) || Number(P.hour) < 8) return;
+  const today = `${P.year}-${P.month}-${P.day}`;
+  const st = fs.existsSync("recap.json") ? JSON.parse(fs.readFileSync("recap.json", "utf8")) : {};
+  if (st.last === today) return;
+  const since = st.lastAt ? new Date(st.lastAt) : new Date(now.getTime() - 7 * 864e5);
+  const Q = `query GetBoardTicketAppList($boardUid: String!) { GetBoardTicketAppList(boardUid: $boardUid) { ticketList { uid createdAt isArchived internalTicket { title ticketCategoryUid } author { firstname lastname } } } }`;
+  const CQ = `query GetTicketCategoryConfigList($boardUid: String!, $limit: Int) { GetTicketCategoryConfigList(boardUid: $boardUid, limit: $limit) { data { uid translations { locale fields } } } }`;
+  const cats = {};
+  for (const c of (await gql("GetTicketCategoryConfigList", CQ, { boardUid: PROD_BOARD, limit: 200 })).GetTicketCategoryConfigList.data) {
+    const t = c.translations.find((x) => x.locale === "fr") || c.translations[0] || { fields: {} };
+    cats[c.uid] = t.fields.label || "";
+  }
+  const list = (await gql("GetBoardTicketAppList", Q, { boardUid: PROD_BOARD })).GetBoardTicketAppList.ticketList
+    .filter((t) => t.internalTicket && new Date(t.createdAt) > since && new Date(t.createdAt) <= now)
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  const d = (x) => new Date(x).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "2-digit", month: "2-digit" });
+  if (list.length) {
+    const lines = list.map((t) => {
+      const m = t.internalTicket.title.match(/^(.*?)\s*\(([A-Z0-9-]+)\)\s*$/);
+      const who = t.author ? `${t.author.firstname} ${t.author.lastname}` : "?";
+      return `• ${who} — ${m ? m[1] : t.internalTicket.title}${m ? ` (${m[2]})` : ""}${cats[t.internalTicket.ticketCategoryUid] ? ` — ${cats[t.internalTicket.ticketCategoryUid]}` : ""} — pris le ${d(t.createdAt)}`;
+    });
+    const title = `Madeca Formation : sujets pris du ${d(since)} au ${d(now)}`;
+    const description = `Bonjour Charline,\n\nVoici les sujets de formation pris cette semaine par les consultants (${list.length}) :\n\n${lines.join("\n")}\n\nTu peux leur attribuer le parcours correspondant.\n\nMessage envoyé automatiquement chaque lundi.`;
+    const M = `mutation CreateBoardTicketApp($boardUid: String!, $type: TicketType!, $description: String, $responsiblesUids: [String!]!, $filesToUpload: [Upload!]!, $isPrivate: Boolean!, $internalTicket: CreateInternalTicketAppInput) { CreateBoardTicketApp(boardUid: $boardUid, type: $type, description: $description, responsiblesUids: $responsiblesUids, filesToUpload: $filesToUpload, isPrivate: $isPrivate, internalTicket: $internalTicket) { uid } }`;
+    await gql("CreateBoardTicketApp", M, { boardUid: RH_BOARD, type: "internal", description, responsiblesUids: [CHARLINE], filesToUpload: [], isPrivate: true, internalTicket: { title, ticketCategoryUid: RH_CAT } });
+    console.log(`Récap envoyé à Charline : ${list.length} sujet(s)`);
+  } else console.log("Récap : aucun sujet pris cette semaine, rien envoyé");
+  fs.writeFileSync("recap.json", JSON.stringify({ last: today, lastAt: now.toISOString(), count: list.length }, null, 1));
+}
+try { await weeklyRecap(); } catch (e) { console.warn("Récap : " + e.message); }
+
 let A = { stats: {}, takes: {} }, tickets = [];
 try { tickets = await readBoard(); } catch (e) { console.warn("Tableau : " + e.message); }
 
