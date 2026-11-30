@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27T11:24:30.578Z",
+ "updated": "2026-11-30T15:45:29.223Z",
  "posts": [
   {
    "t": "Assainissement pluvial : débit de pointe et section d'un canal",
@@ -151,47 +151,56 @@
   {
    "t": "Notes de calcul, synoptiques et schémas de principe CVC : modèles (BAT-CVC-T05-002)",
    "c": "Sujets en cours de production",
-   "r": "Céline C."
+   "r": "Céline C.",
+   "b": "prod"
   },
   {
    "t": "FORMATION  BILAN THERMIQUE",
    "c": "Sujets en cours de production",
-   "r": "Marvin D."
+   "r": "Marvin D.",
+   "b": "prod"
   },
   {
    "t": "Fiche métier : Le conducteur de travaux (BAT-TRV-T01-M01)",
    "c": "Sujets en cours de production",
-   "r": "Steve Nelson T."
+   "r": "Steve Nelson T.",
+   "b": "prod"
   },
   {
    "t": "Schémas électriques : unifilaires, développés, borniers",
    "c": "Ressource validée",
-   "r": "Céline C."
+   "r": "Céline C.",
+   "b": "depot"
   },
   {
    "t": "FORMATION BILAN THERMIQUE",
    "c": "Déposer une ressource",
-   "r": "Marvin D."
+   "r": "Marvin D.",
+   "b": "depot"
   },
   {
    "t": "FORMATION BILAN THERMIQUE",
    "c": "Déposer une ressource",
-   "r": "Marvin D."
+   "r": "Marvin D.",
+   "b": "depot"
   },
   {
    "t": "FICHE METIER INGENIEUR FLUIDE CVC/PLB",
    "c": "Déposer une ressource",
-   "r": "Marvin D."
+   "r": "Marvin D.",
+   "b": "depot"
   },
   {
    "t": "FORMATION DE TERRASSEMENT EN REMBLAI",
    "c": "Déposer une ressource",
-   "r": "Steve Nelson T."
+   "r": "Steve Nelson T.",
+   "b": "depot"
   },
   {
    "t": "Test bis",
    "c": "Ressource validée",
-   "r": "Céline C."
+   "r": "Céline C.",
+   "b": "depot"
   }
  ],
  "cats": {
